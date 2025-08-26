@@ -23,7 +23,6 @@ const App = () => {
   const [tasksData, setTasksData] = useState<Record<string, TaskData>>({});
   const [selectedMeeting, setSelectedMeeting] = useState<MeetingData | null>(null);
   const [showMeetingCard, setShowMeetingCard] = useState(false);
-  const [isEditingMeeting, setIsEditingMeeting] = useState(false);
   const [meetingsDetailedData, setMeetingsDetailedData] = useState<Record<string, MeetingData>>({});
   const [calendarDate, setCalendarDate] = useState(new Date());
   const [projectsData, setProjectsData] = useState({
@@ -79,7 +78,6 @@ const App = () => {
       setMeetingsDetailedData(prev => ({ ...prev, [newMeeting.id]: newMeeting }));
       setSelectedMeeting(newMeeting);
       setShowMeetingCard(true);
-      setIsEditingMeeting(true);
       setShowCreateMenu(false);
     } else {
       setModalType(type);
@@ -308,24 +306,67 @@ const App = () => {
     }
     
     setShowMeetingCard(true);
-    setIsEditingMeeting(false);
   };
 
   const handleMeetingSave = (updatedMeeting: MeetingData) => {
+    console.log('Сохранение совещания:', updatedMeeting);
+    
+    // Преобразуем projectName в projectId и subprojectId
+    let projectId = null;
+    let subprojectId = null;
+    
+    if (updatedMeeting.projectName) {
+      // Ищем проект по имени
+      const projectEntry = Object.entries(projectsData).find(([id, project]) => {
+        if (updatedMeeting.projectName.includes(' → ')) {
+          // Подпроект: "Проект → Подпроект"
+          const [projectName, subprojectName] = updatedMeeting.projectName.split(' → ');
+          return project.name === projectName;
+        } else {
+          // Обычный проект
+          return project.name === updatedMeeting.projectName;
+        }
+      });
+      
+      if (projectEntry) {
+        projectId = projectEntry[0];
+        
+        if (updatedMeeting.projectName.includes(' → ')) {
+          // Находим subproject
+          const [, subprojectName] = updatedMeeting.projectName.split(' → ');
+          const subprojectEntry = Object.entries(projectEntry[1].subprojects || {}).find(
+            ([id, subproject]) => subproject.name === subprojectName
+          );
+          if (subprojectEntry) {
+            subprojectId = subprojectEntry[0];
+          }
+        }
+      }
+    }
+    
+    // Обновляем объект с корректными ID
+    const meetingWithIds = {
+      ...updatedMeeting,
+      projectId,
+      subprojectId
+    };
+    
+    console.log('Обновленное совещание с ID:', meetingWithIds);
+    
     // Обновляем meetingsDetailedData
-    setMeetingsDetailedData(prev => ({ ...prev, [updatedMeeting.id]: updatedMeeting }));
+    setMeetingsDetailedData(prev => ({ ...prev, [meetingWithIds.id]: meetingWithIds }));
     
     // Проверяем, есть ли совещание в meetingsData
-    const existingMeetingIndex = meetingsData.findIndex(m => m.name === updatedMeeting.name);
+    const existingMeetingIndex = meetingsData.findIndex(m => m.name === meetingWithIds.name);
     
     if (existingMeetingIndex === -1) {
       // Новое совещание - добавляем в meetingsData
       const newId = Date.now().toString();
       setMeetingsData(prev => [...prev, {
         id: newId,
-        name: updatedMeeting.name,
-        projectId: updatedMeeting.projectId || null,
-        subprojectId: updatedMeeting.subprojectId || null
+        name: meetingWithIds.name,
+        projectId: projectId,
+        subprojectId: subprojectId
       }]);
     } else {
       // Обновляем существующее совещание
@@ -333,27 +374,25 @@ const App = () => {
         index === existingMeetingIndex 
           ? {
               ...meeting,
-              name: updatedMeeting.name,
-              projectId: updatedMeeting.projectId || null,
-              subprojectId: updatedMeeting.subprojectId || null
+              name: meetingWithIds.name,
+              projectId: projectId,
+              subprojectId: subprojectId
             }
           : meeting
       ));
     }
     
-    setSelectedMeeting(updatedMeeting);
-    setIsEditingMeeting(false);
+    setSelectedMeeting(meetingWithIds);
+    
+    // Закрываем форму после сохранения
+    setShowMeetingCard(false);
   };
 
   const handleMeetingClose = () => {
     setShowMeetingCard(false);
     setSelectedMeeting(null);
-    setIsEditingMeeting(false);
   };
 
-  const handleMeetingEdit = () => {
-    setIsEditingMeeting(true);
-  };
 
   const Sidebar = () => (
     <>
@@ -543,7 +582,6 @@ const App = () => {
               onMeetingClick={(meeting) => {
                 setSelectedMeeting(meeting);
                 setShowMeetingCard(true);
-                setIsEditingMeeting(false);
               }}
             />
           );
@@ -562,7 +600,6 @@ const App = () => {
               onMeetingClick={(meeting) => {
                 setSelectedMeeting(meeting);
                 setShowMeetingCard(true);
-                setIsEditingMeeting(false);
               }}
             />
           );
@@ -581,7 +618,6 @@ const App = () => {
               onMeetingClick={(meeting) => {
                 setSelectedMeeting(meeting);
                 setShowMeetingCard(true);
-                setIsEditingMeeting(false);
               }}
             />
           );
@@ -1019,8 +1055,6 @@ const App = () => {
         isOpen={showMeetingCard}
         onClose={handleMeetingClose}
         onSave={handleMeetingSave}
-        isEditing={isEditingMeeting}
-        onEdit={handleMeetingEdit}
         projects={projectsData}
       />
     </div>

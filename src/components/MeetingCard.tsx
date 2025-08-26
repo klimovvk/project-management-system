@@ -35,8 +35,6 @@ interface MeetingCardProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (meeting: MeetingData) => void;
-  isEditing: boolean;
-  onEdit: () => void;
   projects?: any;
 }
 
@@ -45,8 +43,6 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
   isOpen,
   onClose,
   onSave,
-  isEditing,
-  onEdit,
   projects = {}
 }) => {
   const [formData, setFormData] = useState<MeetingData>(
@@ -216,24 +212,14 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
         <div className="sticky top-0 bg-white p-6 border-b border-gray-200 z-10">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold">
-              {isEditing ? 'Редактировать совещание' : 'Детали совещания'}
+              Совещание
             </h2>
-            <div className="flex items-center space-x-2">
-              {!isEditing && (
-                <button
-                  onClick={onEdit}
-                  className="text-blue-600 hover:text-blue-800 px-3 py-1 rounded"
-                >
-                  Редактировать
-                </button>
-              )}
-              <button
-                onClick={onClose}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <X size={24} />
-              </button>
-            </div>
+            <button
+              onClick={onClose}
+              className="text-gray-400 hover:text-gray-600"
+            >
+              <X size={24} />
+            </button>
           </div>
         </div>
 
@@ -242,72 +228,56 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Название совещания
             </label>
-            {isEditing ? (
-              <input
-                type="text"
-                value={formData.name}
-                onChange={(e) => handleInputChange('name', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            ) : (
-              <p className="text-gray-900">{formData.name}</p>
-            )}
+            <input
+              type="text"
+              value={formData.name}
+              onChange={(e) => handleInputChange('name', e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Тип совещания
             </label>
-            {isEditing ? (
-              <select
-                value={formData.type}
-                onChange={(e) => handleInputChange('type', e.target.value as 'Стратегическое' | 'Рабочее')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                {meetingTypes.map(type => (
-                  <option key={type} value={type}>{type}</option>
-                ))}
-              </select>
-            ) : (
-              <p className="text-gray-900">{formData.type}</p>
-            )}
+            <select
+              value={formData.type}
+              onChange={(e) => handleInputChange('type', e.target.value as 'Стратегическое' | 'Рабочее')}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              {meetingTypes.map(type => (
+                <option key={type} value={type}>{type}</option>
+              ))}
+            </select>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Администратор
             </label>
-            {isEditing ? (
-              <input
-                type="text"
-                value={formData.administrator}
-                onChange={(e) => handleInputChange('administrator', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="По умолчанию создатель"
-              />
-            ) : (
-              <p className="text-gray-900">{formData.administrator}</p>
-            )}
+            <input
+              type="text"
+              value={formData.administrator}
+              onChange={(e) => handleInputChange('administrator', e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="По умолчанию создатель"
+            />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Проект
             </label>
-            {isEditing ? (
-              <select
-                value={formData.projectName || ''}
-                onChange={(e) => handleInputChange('projectName', e.target.value || undefined)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">Не выбран</option>
-                {availableProjects.map(project => (
-                  <option key={project} value={project}>{project}</option>
-                ))}
-              </select>
-            ) : (
-              <p className="text-gray-900">{formData.projectName || 'Не выбран'}</p>
-            )}
+            <select
+              value={formData.projectName || ''}
+              onChange={(e) => handleInputChange('projectName', e.target.value || undefined)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Не выбран</option>
+              {availableProjects.map(project => (
+                <option key={project} value={project}>{project}</option>
+              ))}
+            </select>
           </div>
 
           <div className="bg-gray-50 p-4 rounded-lg">
@@ -320,77 +290,57 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
                 <label className="block text-xs font-medium text-gray-600 mb-1">
                   Дата начала
                 </label>
-                {isEditing ? (
-                  <input
-                    type="date"
-                    value={formData.startDate}
-                    onChange={(e) => handleInputChange('startDate', e.target.value)}
-                    className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  />
-                ) : (
-                  <p className="text-sm text-gray-900">{formData.startDate}</p>
-                )}
+                <input
+                  type="date"
+                  value={formData.startDate}
+                  onChange={(e) => handleInputChange('startDate', e.target.value)}
+                  className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1">
                   Время начала
                 </label>
-                {isEditing ? (
-                  <input
-                    type="time"
-                    value={formData.startTime}
-                    onChange={(e) => handleInputChange('startTime', e.target.value)}
-                    className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  />
-                ) : (
-                  <p className="text-sm text-gray-900">{formData.startTime}</p>
-                )}
+                <input
+                  type="time"
+                  value={formData.startTime}
+                  onChange={(e) => handleInputChange('startTime', e.target.value)}
+                  className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1">
                   Дата завершения
                 </label>
-                {isEditing ? (
-                  <input
-                    type="date"
-                    value={formData.endDate}
-                    onChange={(e) => handleInputChange('endDate', e.target.value)}
-                    className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  />
-                ) : (
-                  <p className="text-sm text-gray-900">{formData.endDate}</p>
-                )}
+                <input
+                  type="date"
+                  value={formData.endDate}
+                  onChange={(e) => handleInputChange('endDate', e.target.value)}
+                  className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1">
                   Время завершения
                 </label>
-                {isEditing ? (
-                  <input
-                    type="time"
-                    value={formData.endTime}
-                    onChange={(e) => handleInputChange('endTime', e.target.value)}
-                    className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  />
-                ) : (
-                  <p className="text-sm text-gray-900">{formData.endTime}</p>
-                )}
+                <input
+                  type="time"
+                  value={formData.endTime}
+                  onChange={(e) => handleInputChange('endTime', e.target.value)}
+                  className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
               </div>
             </div>
             <div className="mt-2">
               <label className="block text-xs font-medium text-gray-600 mb-1">
                 Продолжительность
               </label>
-              {isEditing ? (
-                <input
-                  type="text"
-                  value={formData.duration}
-                  onChange={(e) => handleInputChange('duration', e.target.value)}
-                  className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              ) : (
-                <p className="text-sm text-gray-900">{formData.duration}</p>
-              )}
+              <input
+                type="text"
+                value={formData.duration}
+                onChange={(e) => handleInputChange('duration', e.target.value)}
+                className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
             </div>
           </div>
 
@@ -403,24 +353,20 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
                 className="w-4 h-4 rounded"
                 style={{ backgroundColor: formData.calendar.color }}
               />
-              {isEditing ? (
-                <select
-                  value={formData.calendar.name}
-                  onChange={(e) => {
-                    const selectedCalendar = calendarOptions.find(cal => cal.name === e.target.value);
-                    if (selectedCalendar) {
-                      handleInputChange('calendar', selectedCalendar);
-                    }
-                  }}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  {calendarOptions.map(calendar => (
-                    <option key={calendar.name} value={calendar.name}>{calendar.name}</option>
-                  ))}
-                </select>
-              ) : (
-                <p className="text-gray-900">{formData.calendar.name}</p>
-              )}
+              <select
+                value={formData.calendar.name}
+                onChange={(e) => {
+                  const selectedCalendar = calendarOptions.find(cal => cal.name === e.target.value);
+                  if (selectedCalendar) {
+                    handleInputChange('calendar', selectedCalendar);
+                  }
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                {calendarOptions.map(calendar => (
+                  <option key={calendar.name} value={calendar.name}>{calendar.name}</option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -428,19 +374,15 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Повторяемость
             </label>
-            {isEditing ? (
-              <select
-                value={formData.repeatType}
-                onChange={(e) => handleInputChange('repeatType', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                {repeatOptions.map(option => (
-                  <option key={option} value={option}>{option}</option>
-                ))}
-              </select>
-            ) : (
-              <p className="text-gray-900">{formData.repeatType}</p>
-            )}
+            <select
+              value={formData.repeatType}
+              onChange={(e) => handleInputChange('repeatType', e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              {repeatOptions.map(option => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
           </div>
 
           <div>
@@ -448,21 +390,17 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
               <MapPin size={16} className="mr-2" />
               Место проведения
             </label>
-            {isEditing ? (
-              <select
-                value={formData.location}
-                onChange={(e) => handleInputChange('location', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">Выберите место</option>
-                <option value="Онлайн">Онлайн</option>
-                {locationOptions.map(location => (
-                  <option key={location} value={location}>{location}</option>
-                ))}
-              </select>
-            ) : (
-              <p className="text-gray-900">{formData.location || 'Не указано'}</p>
-            )}
+            <select
+              value={formData.location}
+              onChange={(e) => handleInputChange('location', e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Выберите место</option>
+              <option value="Онлайн">Онлайн</option>
+              {locationOptions.map(location => (
+                <option key={location} value={location}>{location}</option>
+              ))}
+            </select>
           </div>
 
           <div>
@@ -474,7 +412,7 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
               {formData.participants.map((participant, index) => (
                 <div key={index} className="flex items-center justify-between bg-gray-50 p-2 rounded">
                   <span className="text-gray-700">{participant}</span>
-                  {isEditing && participant !== 'Кирилл Огородов' && (
+                  {participant !== 'Кирилл Огородов' && (
                     <button
                       onClick={() => removeParticipant(participant)}
                       className="text-red-500 hover:text-red-700"
@@ -485,125 +423,117 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
                 </div>
               ))}
               
-              {isEditing && (
-                <div className="space-y-2">
-                  {!showParticipantInput ? (
-                    <button
-                      onClick={() => setShowParticipantInput(true)}
-                      className="flex items-center text-blue-600 hover:text-blue-800 text-sm"
-                    >
-                      <Plus size={14} className="mr-1" />
-                      Добавить участника
-                    </button>
-                  ) : (
-                    <div className="space-y-2">
-                      <select
-                        value={newParticipant}
-                        onChange={(e) => setNewParticipant(e.target.value)}
-                        className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                      >
-                        <option value="">Выберите участника</option>
-                        {availableParticipants.filter(p => !formData.participants.includes(p)).map(participant => (
-                          <option key={participant} value={participant}>{participant}</option>
-                        ))}
-                      </select>
-                      <div className="flex space-x-2">
-                        <button
-                          onClick={addParticipant}
-                          className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
-                        >
-                          Добавить
-                        </button>
-                        <button
-                          onClick={() => {
-                            setShowParticipantInput(false);
-                            setNewParticipant('');
-                          }}
-                          className="bg-gray-300 text-gray-700 px-3 py-1 rounded text-sm hover:bg-gray-400"
-                        >
-                          Отмена
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-            
-            {isEditing && (
-              <div className="mt-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h4 className="text-sm font-medium text-gray-700">Помощник по планированию</h4>
+              <div className="space-y-2">
+                {!showParticipantInput ? (
                   <button
-                    onClick={() => setShowParticipantPlanner(!showParticipantPlanner)}
+                    onClick={() => setShowParticipantInput(true)}
                     className="flex items-center text-blue-600 hover:text-blue-800 text-sm"
                   >
-                    {showParticipantPlanner ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                    {showParticipantPlanner ? 'Скрыть' : 'Показать'}
+                    <Plus size={14} className="mr-1" />
+                    Добавить участника
                   </button>
-                </div>
-                
-                {showParticipantPlanner && (
-                  <div className="bg-gray-50 p-4 rounded border">
-                    <div className="mb-3">
-                      <div className="text-xs font-medium text-gray-600 mb-2">Таймлайн (ближайшие дни)</div>
-                      <div className="grid grid-cols-7 gap-1 text-xs text-center mb-2">
-                        {[-3, -2, -1, 0, 1, 2, 3].map(offset => {
-                          const date = new Date();
-                          date.setDate(date.getDate() + offset);
-                          const isToday = offset === 0;
-                          return (
-                            <div key={offset} className={`p-1 rounded ${isToday ? 'bg-blue-100 font-medium' : 'bg-white'}`}>
-                              {date.getDate()}.{(date.getMonth() + 1).toString().padStart(2, '0')}
-                            </div>
-                          );
-                        })}
-                      </div>
-                      <div className="grid grid-cols-7 gap-1 text-xs">
-                        {[-3, -2, -1, 0, 1, 2, 3].map(offset => (
-                          <div key={offset} className="text-center text-gray-500">
-                            09:00-18:00
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <div className="text-xs font-medium text-gray-600">Занятость участников:</div>
-                      {formData.participants.map(participant => (
-                        <div key={participant} className="flex items-center space-x-2">
-                          <span className="text-xs w-32 truncate">{participant}</span>
-                          <div className="flex-1 grid grid-cols-7 gap-1">
-                            {[-3, -2, -1, 0, 1, 2, 3].map(offset => (
-                              <div key={offset} className="h-4 bg-green-100 border border-green-200 rounded text-xs flex items-center justify-center">
-                                <div className="w-2 h-2 bg-green-400 rounded"></div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
+                ) : (
+                  <div className="space-y-2">
+                    <select
+                      value={newParticipant}
+                      onChange={(e) => setNewParticipant(e.target.value)}
+                      className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    >
+                      <option value="">Выберите участника</option>
+                      {availableParticipants.filter(p => !formData.participants.includes(p)).map(participant => (
+                        <option key={participant} value={participant}>{participant}</option>
                       ))}
+                    </select>
+                    <div className="flex space-x-2">
+                      <button
+                        onClick={addParticipant}
+                        className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
+                      >
+                        Добавить
+                      </button>
+                      <button
+                        onClick={() => {
+                          setShowParticipantInput(false);
+                          setNewParticipant('');
+                        }}
+                        className="bg-gray-300 text-gray-700 px-3 py-1 rounded text-sm hover:bg-gray-400"
+                      >
+                        Отмена
+                      </button>
                     </div>
                   </div>
                 )}
               </div>
-            )}
+            </div>
+            
+            <div className="mt-4">
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="text-sm font-medium text-gray-700">Помощник по планированию</h4>
+                <button
+                  onClick={() => setShowParticipantPlanner(!showParticipantPlanner)}
+                  className="flex items-center text-blue-600 hover:text-blue-800 text-sm"
+                >
+                  {showParticipantPlanner ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                  {showParticipantPlanner ? 'Скрыть' : 'Показать'}
+                </button>
+              </div>
+              
+              {showParticipantPlanner && (
+                <div className="bg-gray-50 p-4 rounded border">
+                  <div className="mb-3">
+                    <div className="text-xs font-medium text-gray-600 mb-2">Таймлайн (ближайшие дни)</div>
+                    <div className="grid grid-cols-7 gap-1 text-xs text-center mb-2">
+                      {[-3, -2, -1, 0, 1, 2, 3].map(offset => {
+                        const date = new Date();
+                        date.setDate(date.getDate() + offset);
+                        const isToday = offset === 0;
+                        return (
+                          <div key={offset} className={`p-1 rounded ${isToday ? 'bg-blue-100 font-medium' : 'bg-white'}`}>
+                            {date.getDate()}.{(date.getMonth() + 1).toString().padStart(2, '0')}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="grid grid-cols-7 gap-1 text-xs">
+                      {[-3, -2, -1, 0, 1, 2, 3].map(offset => (
+                        <div key={offset} className="text-center text-gray-500">
+                          09:00-18:00
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <div className="text-xs font-medium text-gray-600">Занятость участников:</div>
+                    {formData.participants.map(participant => (
+                      <div key={participant} className="flex items-center space-x-2">
+                        <span className="text-xs w-32 truncate">{participant}</span>
+                        <div className="flex-1 grid grid-cols-7 gap-1">
+                          {[-3, -2, -1, 0, 1, 2, 3].map(offset => (
+                            <div key={offset} className="h-4 bg-green-100 border border-green-200 rounded text-xs flex items-center justify-center">
+                              <div className="w-2 h-2 bg-green-400 rounded"></div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Описание
             </label>
-            {isEditing ? (
-              <textarea
-                value={formData.description}
-                onChange={(e) => handleInputChange('description', e.target.value)}
-                rows={4}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Место для подробного описания совещания"
-              />
-            ) : (
-              <p className="text-gray-900 whitespace-pre-wrap">{formData.description || 'Описание не добавлено'}</p>
-            )}
+            <textarea
+              value={formData.description}
+              onChange={(e) => handleInputChange('description', e.target.value)}
+              rows={4}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Место для подробного описания совещания"
+            />
           </div>
 
           <div>
@@ -615,57 +545,53 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
               {formData.attachments.map((attachment, index) => (
                 <div key={index} className="flex items-center justify-between bg-gray-50 p-2 rounded">
                   <span className="text-gray-700 text-sm">{attachment}</span>
-                  {isEditing && (
-                    <button
-                      onClick={() => removeAttachment(attachment)}
-                      className="text-red-500 hover:text-red-700"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  )}
+                  <button
+                    onClick={() => removeAttachment(attachment)}
+                    className="text-red-500 hover:text-red-700"
+                  >
+                    <Trash2 size={14} />
+                  </button>
                 </div>
               ))}
               
-              {isEditing && (
-                <div className="space-y-2">
-                  {!showAttachmentInput ? (
-                    <button
-                      onClick={() => setShowAttachmentInput(true)}
-                      className="flex items-center text-blue-600 hover:text-blue-800 text-sm"
-                    >
-                      <Plus size={14} className="mr-1" />
-                      Добавить файл
-                    </button>
-                  ) : (
-                    <div className="space-y-2">
-                      <input
-                        type="text"
-                        value={newAttachment}
-                        onChange={(e) => setNewAttachment(e.target.value)}
-                        placeholder="Имя файла или путь"
-                        className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                      />
-                      <div className="flex space-x-2">
-                        <button
-                          onClick={addAttachment}
-                          className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
-                        >
-                          Добавить
-                        </button>
-                        <button
-                          onClick={() => {
-                            setShowAttachmentInput(false);
-                            setNewAttachment('');
-                          }}
-                          className="bg-gray-300 text-gray-700 px-3 py-1 rounded text-sm hover:bg-gray-400"
-                        >
-                          Отмена
-                        </button>
-                      </div>
+              <div className="space-y-2">
+                {!showAttachmentInput ? (
+                  <button
+                    onClick={() => setShowAttachmentInput(true)}
+                    className="flex items-center text-blue-600 hover:text-blue-800 text-sm"
+                  >
+                    <Plus size={14} className="mr-1" />
+                    Добавить файл
+                  </button>
+                ) : (
+                  <div className="space-y-2">
+                    <input
+                      type="text"
+                      value={newAttachment}
+                      onChange={(e) => setNewAttachment(e.target.value)}
+                      placeholder="Имя файла или путь"
+                      className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                    <div className="flex space-x-2">
+                      <button
+                        onClick={addAttachment}
+                        className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
+                      >
+                        Добавить
+                      </button>
+                      <button
+                        onClick={() => {
+                          setShowAttachmentInput(false);
+                          setNewAttachment('');
+                        }}
+                        className="bg-gray-300 text-gray-700 px-3 py-1 rounded text-sm hover:bg-gray-400"
+                      >
+                        Отмена
+                      </button>
                     </div>
-                  )}
-                </div>
-              )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -678,85 +604,81 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
               {formData.reminders.map((reminder, index) => (
                 <div key={index} className="flex items-center justify-between bg-gray-50 p-2 rounded">
                   <span className="text-gray-700">{reminder}</span>
-                  {isEditing && (
-                    <button
-                      onClick={() => removeReminder(reminder)}
-                      className="text-red-500 hover:text-red-700"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  )}
+                  <button
+                    onClick={() => removeReminder(reminder)}
+                    className="text-red-500 hover:text-red-700"
+                  >
+                    <Trash2 size={14} />
+                  </button>
                 </div>
               ))}
               
-              {isEditing && (
-                <div className="relative">
-                  {!showReminderSelect && !showCustomReminder ? (
-                    <button
-                      onClick={() => setShowReminderSelect(true)}
-                      className="flex items-center text-blue-600 hover:text-blue-800 text-sm"
+              <div className="relative">
+                {!showReminderSelect && !showCustomReminder ? (
+                  <button
+                    onClick={() => setShowReminderSelect(true)}
+                    className="flex items-center text-blue-600 hover:text-blue-800 text-sm"
+                  >
+                    <Plus size={14} className="mr-1" />
+                    Добавить напоминание
+                  </button>
+                ) : showReminderSelect ? (
+                  <div className="space-y-2">
+                    <select
+                      onChange={(e) => addReminder(e.target.value)}
+                      className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      defaultValue=""
                     >
-                      <Plus size={14} className="mr-1" />
-                      Добавить напоминание
+                      <option value="">Выберите напоминание</option>
+                      {reminderOptions.filter(option => !formData.reminders.includes(option) || option === 'Другое напоминание').map(option => (
+                        <option key={option} value={option}>{option}</option>
+                      ))}
+                    </select>
+                    <button
+                      onClick={() => setShowReminderSelect(false)}
+                      className="bg-gray-300 text-gray-700 px-3 py-1 rounded text-sm hover:bg-gray-400"
+                    >
+                      Отмена
                     </button>
-                  ) : showReminderSelect ? (
-                    <div className="space-y-2">
-                      <select
-                        onChange={(e) => addReminder(e.target.value)}
-                        className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                        defaultValue=""
-                      >
-                        <option value="">Выберите напоминание</option>
-                        {reminderOptions.filter(option => !formData.reminders.includes(option) || option === 'Другое напоминание').map(option => (
-                          <option key={option} value={option}>{option}</option>
-                        ))}
-                      </select>
+                  </div>
+                ) : (
+                  <div className="space-y-2 p-3 border border-gray-300 rounded">
+                    <h4 className="font-medium text-gray-700">Другое напоминание</h4>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="date"
+                        value={customReminderDate}
+                        onChange={(e) => setCustomReminderDate(e.target.value)}
+                        className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      />
+                      <input
+                        type="time"
+                        value={customReminderTime}
+                        onChange={(e) => setCustomReminderTime(e.target.value)}
+                        className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      />
+                    </div>
+                    <div className="flex space-x-2">
                       <button
-                        onClick={() => setShowReminderSelect(false)}
+                        onClick={addCustomReminder}
+                        className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
+                      >
+                        Выбрать
+                      </button>
+                      <button
+                        onClick={() => {
+                          setShowCustomReminder(false);
+                          setCustomReminderDate('');
+                          setCustomReminderTime('09:00');
+                        }}
                         className="bg-gray-300 text-gray-700 px-3 py-1 rounded text-sm hover:bg-gray-400"
                       >
-                        Отмена
+                        Закрыть
                       </button>
                     </div>
-                  ) : (
-                    <div className="space-y-2 p-3 border border-gray-300 rounded">
-                      <h4 className="font-medium text-gray-700">Другое напоминание</h4>
-                      <div className="grid grid-cols-2 gap-2">
-                        <input
-                          type="date"
-                          value={customReminderDate}
-                          onChange={(e) => setCustomReminderDate(e.target.value)}
-                          className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                        />
-                        <input
-                          type="time"
-                          value={customReminderTime}
-                          onChange={(e) => setCustomReminderTime(e.target.value)}
-                          className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                        />
-                      </div>
-                      <div className="flex space-x-2">
-                        <button
-                          onClick={addCustomReminder}
-                          className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
-                        >
-                          Выбрать
-                        </button>
-                        <button
-                          onClick={() => {
-                            setShowCustomReminder(false);
-                            setCustomReminderDate('');
-                            setCustomReminderTime('09:00');
-                          }}
-                          className="bg-gray-300 text-gray-700 px-3 py-1 rounded text-sm hover:bg-gray-400"
-                        >
-                          Закрыть
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -764,49 +686,35 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Цвет события
             </label>
-            {isEditing ? (
-              <div className="flex items-center space-x-3">
-                <input
-                  type="color"
-                  value={formData.eventColor}
-                  onChange={(e) => handleInputChange('eventColor', e.target.value)}
-                  className="w-10 h-10 border border-gray-300 rounded"
-                />
-                <input
-                  type="text"
-                  value={formData.eventColor}
-                  onChange={(e) => handleInputChange('eventColor', e.target.value)}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-            ) : (
-              <div className="flex items-center space-x-3">
-                <div
-                  className="w-6 h-6 rounded border border-gray-300"
-                  style={{ backgroundColor: formData.eventColor }}
-                />
-                <span className="text-gray-900">{formData.eventColor}</span>
-              </div>
-            )}
+            <div className="flex items-center space-x-3">
+              <input
+                type="color"
+                value={formData.eventColor}
+                onChange={(e) => handleInputChange('eventColor', e.target.value)}
+                className="w-10 h-10 border border-gray-300 rounded"
+              />
+              <input
+                type="text"
+                value={formData.eventColor}
+                onChange={(e) => handleInputChange('eventColor', e.target.value)}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Статус занятости
             </label>
-            {isEditing ? (
-              <select
-                value={formData.busyStatus}
-                onChange={(e) => handleInputChange('busyStatus', e.target.value as 'Занят' | 'Под вопросом' | 'Свободен')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                {busyStatuses.map(status => (
-                  <option key={status} value={status}>{status}</option>
-                ))}
-              </select>
-            ) : (
-              <p className="text-gray-900">{formData.busyStatus}</p>
-            )}
+            <select
+              value={formData.busyStatus}
+              onChange={(e) => handleInputChange('busyStatus', e.target.value as 'Занят' | 'Под вопросом' | 'Свободен')}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              {busyStatuses.map(status => (
+                <option key={status} value={status}>{status}</option>
+              ))}
+            </select>
           </div>
 
           <div>
@@ -815,7 +723,6 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
                 type="checkbox"
                 checked={formData.notifyParticipants}
                 onChange={(e) => handleInputChange('notifyParticipants', e.target.checked)}
-                disabled={!isEditing}
                 className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
               />
               <span className="text-sm font-medium text-gray-700">
@@ -824,22 +731,20 @@ const MeetingCard: React.FC<MeetingCardProps> = ({
             </label>
           </div>
 
-          {isEditing && (
-            <div className="pt-4 border-t border-gray-200 flex space-x-3">
-              <button
-                onClick={handleSave}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md"
-              >
-                Сохранить событие
-              </button>
-              <button
-                onClick={onClose}
-                className="bg-gray-300 hover:bg-gray-400 text-gray-700 px-4 py-2 rounded-md"
-              >
-                Отмена
-              </button>
-            </div>
-          )}
+          <div className="pt-4 border-t border-gray-200 flex space-x-3">
+            <button
+              onClick={handleSave}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md"
+            >
+              Сохранить событие
+            </button>
+            <button
+              onClick={onClose}
+              className="bg-gray-300 hover:bg-gray-400 text-gray-700 px-4 py-2 rounded-md"
+            >
+              Отмена
+            </button>
+          </div>
         </div>
       </div>
     </div>
