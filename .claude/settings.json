@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python .claude/hooks/session-logger.py",
+            "command": ".claude/hooks/python-wrapper.sh .claude/hooks/session-logger.py",
             "timeout": 10
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python .claude/hooks/session-logger.py",
+            "command": ".claude/hooks/python-wrapper.sh .claude/hooks/session-logger.py",
             "timeout": 10
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python .claude/hooks/session-logger.py",
+            "command": ".claude/hooks/python-wrapper.sh .claude/hooks/session-logger.py",
             "timeout": 5
           }
         ]
