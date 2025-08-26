@@ -73,11 +73,21 @@ const App = () => {
   };
 
   const handleCreateClick = (type) => {
-    setModalType(type);
-    setShowModal(true);
-    setShowCreateMenu(false);
-    setNewItemName('');
-    setSelectedParent('');
+    if (type === 'meeting') {
+      // Для совещания открываем MeetingCard в режиме создания
+      const newMeeting = createMeetingData('Новое совещание');
+      setMeetingsDetailedData(prev => ({ ...prev, [newMeeting.id]: newMeeting }));
+      setSelectedMeeting(newMeeting);
+      setShowMeetingCard(true);
+      setIsEditingMeeting(true);
+      setShowCreateMenu(false);
+    } else {
+      setModalType(type);
+      setShowModal(true);
+      setShowCreateMenu(false);
+      setNewItemName('');
+      setSelectedParent('');
+    }
   };
 
   const handleCreateSubmit = () => {
@@ -138,15 +148,6 @@ const App = () => {
           }));
         }
       }
-    } else if (modalType === 'meeting') {
-      const newId = Date.now().toString();
-      const [projectId, subprojectId] = selectedParent ? selectedParent.split('-') : [null, null];
-      setMeetingsData(prev => [...prev, {
-        id: newId,
-        name: newItemName,
-        projectId: projectId || null,
-        subprojectId: subprojectId || null
-      }]);
     }
 
     setShowModal(false);
@@ -241,12 +242,14 @@ const App = () => {
     setIsEditingTask(true);
   };
 
-  const createMeetingData = (meetingName: string): MeetingData => {
+  const createMeetingData = (meetingName: string, projectName?: string): MeetingData => {
     const meetingId = `meeting-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     return {
       id: meetingId,
       name: meetingName,
       type: 'Рабочее',
+      administrator: 'Кирилл Огородов',
+      projectName: projectName,
       startDate: new Date().toISOString().split('T')[0],
       startTime: '14:00',
       endDate: new Date().toISOString().split('T')[0],
@@ -262,9 +265,12 @@ const App = () => {
       participants: ['Кирилл Огородов'],
       description: '',
       reminders: ['За 15 минут'],
+      attachments: [],
       eventColor: '#3B82F6',
       busyStatus: 'Занят',
-      notifyParticipants: true
+      notifyParticipants: true,
+      projectId: undefined,
+      subprojectId: undefined
     };
   };
 
@@ -276,7 +282,27 @@ const App = () => {
     if (existingMeeting) {
       setSelectedMeeting(existingMeeting);
     } else {
-      const newMeeting = createMeetingData(meetingName);
+      // Найдем связь с проектом из meetingsData
+      const meetingData = meetingsData.find(m => m.name === meetingName);
+      let projectName = undefined;
+      if (meetingData && meetingData.projectId) {
+        const project = projectsData[meetingData.projectId];
+        if (project) {
+          if (meetingData.subprojectId && project.subprojects[meetingData.subprojectId]) {
+            projectName = `${project.name} → ${project.subprojects[meetingData.subprojectId].name}`;
+          } else {
+            projectName = project.name;
+          }
+        }
+      }
+      
+      const newMeeting = createMeetingData(meetingName, projectName);
+      // Сохраняем связи с проектами
+      if (meetingData) {
+        newMeeting.projectId = meetingData.projectId;
+        newMeeting.subprojectId = meetingData.subprojectId;
+      }
+      
       setMeetingsDetailedData(prev => ({ ...prev, [newMeeting.id]: newMeeting }));
       setSelectedMeeting(newMeeting);
     }
@@ -286,7 +312,35 @@ const App = () => {
   };
 
   const handleMeetingSave = (updatedMeeting: MeetingData) => {
+    // Обновляем meetingsDetailedData
     setMeetingsDetailedData(prev => ({ ...prev, [updatedMeeting.id]: updatedMeeting }));
+    
+    // Проверяем, есть ли совещание в meetingsData
+    const existingMeetingIndex = meetingsData.findIndex(m => m.name === updatedMeeting.name);
+    
+    if (existingMeetingIndex === -1) {
+      // Новое совещание - добавляем в meetingsData
+      const newId = Date.now().toString();
+      setMeetingsData(prev => [...prev, {
+        id: newId,
+        name: updatedMeeting.name,
+        projectId: updatedMeeting.projectId || null,
+        subprojectId: updatedMeeting.subprojectId || null
+      }]);
+    } else {
+      // Обновляем существующее совещание
+      setMeetingsData(prev => prev.map((meeting, index) => 
+        index === existingMeetingIndex 
+          ? {
+              ...meeting,
+              name: updatedMeeting.name,
+              projectId: updatedMeeting.projectId || null,
+              subprojectId: updatedMeeting.subprojectId || null
+            }
+          : meeting
+      ));
+    }
+    
     setSelectedMeeting(updatedMeeting);
     setIsEditingMeeting(false);
   };
@@ -871,7 +925,7 @@ const App = () => {
         </div>
       </div>
 
-      {showModal && (
+      {showModal && modalType !== 'meeting' && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex">
           <div className="ml-auto w-1/2 h-full bg-white shadow-lg">
             <div className="p-6 border-b border-gray-200">
@@ -879,7 +933,6 @@ const App = () => {
                 <h2 className="text-xl font-semibold">
                   {modalType === 'project' && 'Создать проект'}
                   {modalType === 'task' && 'Создать задачу'}
-                  {modalType === 'meeting' && 'Создать совещание'}
                 </h2>
                 <button
                   onClick={() => setShowModal(false)}
@@ -900,16 +953,15 @@ const App = () => {
                   value={newItemName}
                   onChange={(e) => setNewItemName(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder={`Введите название ${modalType === 'project' ? 'проекта' : modalType === 'task' ? 'задачи' : 'совещания'}`}
+                  placeholder={`Введите название ${modalType === 'project' ? 'проекта' : 'задачи'}`}
                 />
               </div>
 
-              {(modalType === 'project' || modalType === 'task' || modalType === 'meeting') && (
+              {(modalType === 'project' || modalType === 'task') && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     {modalType === 'project' && 'Вложить в проект (опционально)'}
                     {modalType === 'task' && 'Добавить к проекту/подпроекту'}
-                    {modalType === 'meeting' && 'Связать с проектом/подпроектом (опционально)'}
                   </label>
                   <select
                     value={selectedParent}
@@ -969,6 +1021,7 @@ const App = () => {
         onSave={handleMeetingSave}
         isEditing={isEditingMeeting}
         onEdit={handleMeetingEdit}
+        projects={projectsData}
       />
     </div>
   );
