@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Calendar, User, Clock, AlertTriangle, Tag, Save, Edit } from 'lucide-react';
+import { X, Calendar, User, Clock, AlertTriangle, Tag } from 'lucide-react';
 
 export interface TaskData {
   id: string;
@@ -36,17 +36,13 @@ interface TaskCardProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (task: TaskData) => void;
-  isEditing: boolean;
-  onEdit: () => void;
 }
 
 const TaskCard: React.FC<TaskCardProps> = ({ 
   task, 
   isOpen, 
   onClose, 
-  onSave, 
-  isEditing, 
-  onEdit 
+  onSave 
 }) => {
   const [editedTask, setEditedTask] = useState<TaskData | null>(null);
 
@@ -60,6 +56,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
 
   const handleSave = () => {
     onSave(editedTask);
+    onClose();
   };
 
   const updateField = (field: keyof TaskData, value: any) => {
@@ -90,52 +87,13 @@ const TaskCard: React.FC<TaskCardProps> = ({
     });
   };
 
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'Низкий': return 'text-green-600 bg-green-100';
-      case 'Средний': return 'text-yellow-600 bg-yellow-100';
-      case 'Высокий': return 'text-orange-600 bg-orange-100';
-      case 'Критический': return 'text-red-600 bg-red-100';
-      default: return 'text-gray-600 bg-gray-100';
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Новая': return 'text-blue-600 bg-blue-100';
-      case 'В работе': return 'text-yellow-600 bg-yellow-100';
-      case 'На проверке': return 'text-purple-600 bg-purple-100';
-      case 'Завершена': return 'text-green-600 bg-green-100';
-      default: return 'text-gray-600 bg-gray-100';
-    }
-  };
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex">
       <div className="ml-auto w-2/3 h-full bg-white shadow-lg overflow-y-auto">
         <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 z-10">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <h2 className="text-xl font-semibold">Карточка задачи</h2>
-              {!isEditing && (
-                <button
-                  onClick={onEdit}
-                  className="flex items-center space-x-2 px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-                >
-                  <Edit size={16} />
-                  <span>Редактировать</span>
-                </button>
-              )}
-              {isEditing && (
-                <button
-                  onClick={handleSave}
-                  className="flex items-center space-x-2 px-3 py-1 bg-green-600 text-white rounded-md hover:bg-green-700"
-                >
-                  <Save size={16} />
-                  <span>Сохранить</span>
-                </button>
-              )}
-            </div>
+            <h2 className="text-xl font-semibold">Задача</h2>
             <button
               onClick={onClose}
               className="text-gray-400 hover:text-gray-600"
@@ -156,90 +114,66 @@ const TaskCard: React.FC<TaskCardProps> = ({
             <div className="grid grid-cols-1 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Название</label>
-                {isEditing ? (
-                  <input
-                    type="text"
-                    value={editedTask.name}
-                    onChange={(e) => updateField('name', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                  />
-                ) : (
-                  <p className="text-gray-900">{editedTask.name}</p>
-                )}
+                <input
+                  type="text"
+                  value={editedTask.name}
+                  onChange={(e) => updateField('name', e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Описание</label>
-                {isEditing ? (
-                  <textarea
-                    value={editedTask.description}
-                    onChange={(e) => updateField('description', e.target.value)}
-                    rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                  />
-                ) : (
-                  <p className="text-gray-900">{editedTask.description}</p>
-                )}
+                <textarea
+                  value={editedTask.description}
+                  onChange={(e) => updateField('description', e.target.value)}
+                  rows={3}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Дата начала</label>
-                  {isEditing ? (
-                    <input
-                      type="date"
-                      value={editedTask.startDate}
-                      onChange={(e) => updateField('startDate', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                    />
-                  ) : (
-                    <p className="text-gray-900">{editedTask.startDate}</p>
-                  )}
+                  <input
+                    type="date"
+                    value={editedTask.startDate}
+                    onChange={(e) => updateField('startDate', e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Время начала</label>
-                  {isEditing ? (
-                    <input
-                      type="time"
-                      value={editedTask.startTime}
-                      onChange={(e) => updateField('startTime', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                    />
-                  ) : (
-                    <p className="text-gray-900">{editedTask.startTime}</p>
-                  )}
+                  <input
+                    type="time"
+                    value={editedTask.startTime}
+                    onChange={(e) => updateField('startTime', e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Крайний срок</label>
-                  {isEditing ? (
-                    <input
-                      type="datetime-local"
-                      value={editedTask.deadline}
-                      onChange={(e) => updateField('deadline', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                    />
-                  ) : (
-                    <p className="text-gray-900">{editedTask.deadline}</p>
-                  )}
+                  <input
+                    type="datetime-local"
+                    value={editedTask.deadline}
+                    onChange={(e) => updateField('deadline', e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Продолжительность</label>
-                  {isEditing ? (
-                    <input
-                      type="text"
-                      value={editedTask.duration}
-                      onChange={(e) => updateField('duration', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                      placeholder="например: 2 часа, 3 дня"
-                    />
-                  ) : (
-                    <p className="text-gray-900">{editedTask.duration}</p>
-                  )}
+                  <input
+                    type="text"
+                    value={editedTask.duration}
+                    onChange={(e) => updateField('duration', e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                    placeholder="например: 2 часа, 3 дня"
+                  />
                 </div>
               </div>
             </div>
@@ -255,32 +189,24 @@ const TaskCard: React.FC<TaskCardProps> = ({
             <div className="grid grid-cols-1 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Исполнитель</label>
-                {isEditing ? (
-                  <input
-                    type="email"
-                    value={editedTask.assignee}
-                    onChange={(e) => updateField('assignee', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                    placeholder="email@company.ru"
-                  />
-                ) : (
-                  <p className="text-gray-900">{editedTask.assignee}</p>
-                )}
+                <input
+                  type="email"
+                  value={editedTask.assignee}
+                  onChange={(e) => updateField('assignee', e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  placeholder="email@company.ru"
+                />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Постановщик</label>
-                {isEditing ? (
-                  <input
-                    type="email"
-                    value={editedTask.creator}
-                    onChange={(e) => updateField('creator', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                    placeholder="email@company.ru"
-                  />
-                ) : (
-                  <p className="text-gray-900">{editedTask.creator}</p>
-                )}
+                <input
+                  type="email"
+                  value={editedTask.creator}
+                  onChange={(e) => updateField('creator', e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  placeholder="email@company.ru"
+                />
               </div>
             </div>
           </section>
@@ -292,56 +218,40 @@ const TaskCard: React.FC<TaskCardProps> = ({
             <div className="grid grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Приоритет</label>
-                {isEditing ? (
-                  <select
-                    value={editedTask.priority}
-                    onChange={(e) => updateField('priority', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                  >
-                    <option value="Низкий">Низкий</option>
-                    <option value="Средний">Средний</option>
-                    <option value="Высокий">Высокий</option>
-                    <option value="Критический">Критический</option>
-                  </select>
-                ) : (
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityColor(editedTask.priority)}`}>
-                    {editedTask.priority}
-                  </span>
-                )}
+                <select
+                  value={editedTask.priority}
+                  onChange={(e) => updateField('priority', e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                >
+                  <option value="Низкий">Низкий</option>
+                  <option value="Средний">Средний</option>
+                  <option value="Высокий">Высокий</option>
+                  <option value="Критический">Критический</option>
+                </select>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Проект</label>
-                {isEditing ? (
-                  <input
-                    type="text"
-                    value={editedTask.project}
-                    onChange={(e) => updateField('project', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                  />
-                ) : (
-                  <p className="text-gray-900">{editedTask.project}</p>
-                )}
+                <input
+                  type="text"
+                  value={editedTask.project}
+                  onChange={(e) => updateField('project', e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Статус</label>
-                {isEditing ? (
-                  <select
-                    value={editedTask.status}
-                    onChange={(e) => updateField('status', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                  >
-                    <option value="Новая">Новая</option>
-                    <option value="В работе">В работе</option>
-                    <option value="На проверке">На проверке</option>
-                    <option value="Завершена">Завершена</option>
-                  </select>
-                ) : (
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(editedTask.status)}`}>
-                    {editedTask.status}
-                  </span>
-                )}
+                <select
+                  value={editedTask.status}
+                  onChange={(e) => updateField('status', e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                >
+                  <option value="Новая">Новая</option>
+                  <option value="В работе">В работе</option>
+                  <option value="На проверке">На проверке</option>
+                  <option value="Завершена">Завершена</option>
+                </select>
               </div>
             </div>
           </section>
@@ -356,30 +266,22 @@ const TaskCard: React.FC<TaskCardProps> = ({
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Планируемое время (часы)</label>
-                {isEditing ? (
-                  <input
-                    type="number"
-                    value={editedTask.plannedHours}
-                    onChange={(e) => updateField('plannedHours', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                  />
-                ) : (
-                  <p className="text-gray-900">{editedTask.plannedHours}</p>
-                )}
+                <input
+                  type="number"
+                  value={editedTask.plannedHours}
+                  onChange={(e) => updateField('plannedHours', e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Фактически потрачено (часы)</label>
-                {isEditing ? (
-                  <input
-                    type="number"
-                    value={editedTask.actualHours}
-                    onChange={(e) => updateField('actualHours', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                  />
-                ) : (
-                  <p className="text-gray-900">{editedTask.actualHours}</p>
-                )}
+                <input
+                  type="number"
+                  value={editedTask.actualHours}
+                  onChange={(e) => updateField('actualHours', e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                />
               </div>
             </div>
           </section>
@@ -391,52 +293,40 @@ const TaskCard: React.FC<TaskCardProps> = ({
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Ожидаемый результат</label>
-                {isEditing ? (
-                  <textarea
-                    value={editedTask.expectedResult}
-                    onChange={(e) => updateField('expectedResult', e.target.value)}
-                    rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                  />
-                ) : (
-                  <p className="text-gray-900">{editedTask.expectedResult}</p>
-                )}
+                <textarea
+                  value={editedTask.expectedResult}
+                  onChange={(e) => updateField('expectedResult', e.target.value)}
+                  rows={3}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Критерии приемки</label>
-                {isEditing ? (
-                  <div className="space-y-2">
-                    {editedTask.acceptanceCriteria.map((criterion, index) => (
-                      <div key={index} className="flex items-center space-x-2">
-                        <input
-                          type="text"
-                          value={criterion}
-                          onChange={(e) => updateArrayField('acceptanceCriteria', index, e.target.value)}
-                          className="flex-1 px-3 py-2 border border-gray-300 rounded-md"
-                        />
-                        <button
-                          onClick={() => removeArrayItem('acceptanceCriteria', index)}
-                          className="text-red-600 hover:text-red-800"
-                        >
-                          <X size={16} />
-                        </button>
-                      </div>
-                    ))}
-                    <button
-                      onClick={() => addArrayItem('acceptanceCriteria')}
-                      className="text-blue-600 hover:text-blue-800 text-sm"
-                    >
-                      + Добавить критерий
-                    </button>
-                  </div>
-                ) : (
-                  <ul className="list-disc list-inside space-y-1">
-                    {editedTask.acceptanceCriteria.map((criterion, index) => (
-                      <li key={index} className="text-gray-900">{criterion}</li>
-                    ))}
-                  </ul>
-                )}
+                <div className="space-y-2">
+                  {editedTask.acceptanceCriteria.map((criterion, index) => (
+                    <div key={index} className="flex items-center space-x-2">
+                      <input
+                        type="text"
+                        value={criterion}
+                        onChange={(e) => updateArrayField('acceptanceCriteria', index, e.target.value)}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md"
+                      />
+                      <button
+                        onClick={() => removeArrayItem('acceptanceCriteria', index)}
+                        className="text-red-600 hover:text-red-800"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    onClick={() => addArrayItem('acceptanceCriteria')}
+                    className="text-blue-600 hover:text-blue-800 text-sm"
+                  >
+                    + Добавить критерий
+                  </button>
+                </div>
               </div>
             </div>
           </section>
@@ -448,41 +338,31 @@ const TaskCard: React.FC<TaskCardProps> = ({
               Теги
             </h3>
             
-            {isEditing ? (
-              <div className="space-y-2">
-                {editedTask.tags.map((tag, index) => (
-                  <div key={index} className="flex items-center space-x-2">
-                    <input
-                      type="text"
-                      value={tag}
-                      onChange={(e) => updateArrayField('tags', index, e.target.value)}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md"
-                      placeholder="тег"
-                    />
-                    <button
-                      onClick={() => removeArrayItem('tags', index)}
-                      className="text-red-600 hover:text-red-800"
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                ))}
-                <button
-                  onClick={() => addArrayItem('tags')}
-                  className="text-blue-600 hover:text-blue-800 text-sm"
-                >
-                  + Добавить тег
-                </button>
-              </div>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {editedTask.tags.map((tag, index) => (
-                  <span key={index} className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
-                    #{tag}
-                  </span>
-                ))}
-              </div>
-            )}
+            <div className="space-y-2">
+              {editedTask.tags.map((tag, index) => (
+                <div key={index} className="flex items-center space-x-2">
+                  <input
+                    type="text"
+                    value={tag}
+                    onChange={(e) => updateArrayField('tags', index, e.target.value)}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md"
+                    placeholder="тег"
+                  />
+                  <button
+                    onClick={() => removeArrayItem('tags', index)}
+                    className="text-red-600 hover:text-red-800"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              ))}
+              <button
+                onClick={() => addArrayItem('tags')}
+                className="text-blue-600 hover:text-blue-800 text-sm"
+              >
+                + Добавить тег
+              </button>
+            </div>
           </section>
 
           {/* Уведомления */}
@@ -495,7 +375,6 @@ const TaskCard: React.FC<TaskCardProps> = ({
                   type="checkbox"
                   checked={editedTask.notifyChanges}
                   onChange={(e) => updateField('notifyChanges', e.target.checked)}
-                  disabled={!isEditing}
                   className="mr-2"
                 />
                 <span className="text-gray-700">Уведомлять о изменениях</span>
@@ -506,7 +385,6 @@ const TaskCard: React.FC<TaskCardProps> = ({
                   type="checkbox"
                   checked={editedTask.sendProgress}
                   onChange={(e) => updateField('sendProgress', e.target.checked)}
-                  disabled={!isEditing}
                   className="mr-2"
                 />
                 <span className="text-gray-700">Отправлять отчеты о прогрессе</span>
@@ -517,13 +395,28 @@ const TaskCard: React.FC<TaskCardProps> = ({
                   type="checkbox"
                   checked={editedTask.remindDeadline}
                   onChange={(e) => updateField('remindDeadline', e.target.checked)}
-                  disabled={!isEditing}
                   className="mr-2"
                 />
                 <span className="text-gray-700">Напоминать о приближении срока</span>
               </label>
             </div>
           </section>
+          
+          {/* Кнопка сохранения */}
+          <div className="pt-4 border-t border-gray-200 flex space-x-3">
+            <button
+              onClick={handleSave}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md"
+            >
+              Сохранить задачу
+            </button>
+            <button
+              onClick={onClose}
+              className="bg-gray-300 hover:bg-gray-400 text-gray-700 px-4 py-2 rounded-md"
+            >
+              Отмена
+            </button>
+          </div>
         </div>
       </div>
     </div>

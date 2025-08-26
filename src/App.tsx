@@ -19,7 +19,6 @@ const App = () => {
   const [selectedParent, setSelectedParent] = useState('');
   const [selectedTask, setSelectedTask] = useState<TaskData | null>(null);
   const [showTaskCard, setShowTaskCard] = useState(false);
-  const [isEditingTask, setIsEditingTask] = useState(false);
   const [tasksData, setTasksData] = useState<Record<string, TaskData>>({});
   const [selectedMeeting, setSelectedMeeting] = useState<MeetingData | null>(null);
   const [showMeetingCard, setShowMeetingCard] = useState(false);
@@ -233,11 +232,6 @@ const App = () => {
   const handleTaskClose = () => {
     setShowTaskCard(false);
     setSelectedTask(null);
-    setIsEditingTask(false);
-  };
-
-  const handleTaskEdit = () => {
-    setIsEditingTask(true);
   };
 
   const createMeetingData = (meetingName: string, projectName?: string): MeetingData => {
@@ -1046,8 +1040,6 @@ const App = () => {
         isOpen={showTaskCard}
         onClose={handleTaskClose}
         onSave={handleTaskSave}
-        isEditing={isEditingTask}
-        onEdit={handleTaskEdit}
       />
 
       <MeetingCard
