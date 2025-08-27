@@ -5,6 +5,8 @@ import MeetingCard, { MeetingData } from './components/MeetingCard';
 import DayView from './components/DayView';
 import WeekView from './components/WeekView';
 import MonthView from './components/MonthView';
+import { RoleProvider } from './contexts/RoleContext';
+import { RoleToggle } from './components/RoleToggle';
 
 const App = () => {
   const [currentPage, setCurrentPage] = useState('my-work');
@@ -431,6 +433,8 @@ const App = () => {
             })}
           </nav>
         </div>
+        
+        <RoleToggle />
       </div>
     </>
   );
@@ -910,13 +914,14 @@ const App = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Sidebar />
-      <TopBar />
-      
-      <div className="lg:ml-64 px-6 py-8">
-        {renderCurrentPage()}
-      </div>
+    <RoleProvider>
+      <div className="min-h-screen bg-gray-50">
+        <Sidebar />
+        <TopBar />
+        
+        <div className="lg:ml-64 px-6 py-8">
+          {renderCurrentPage()}
+        </div>
 
       <div className="fixed bottom-6 right-6 z-30">
         <div className="relative">
@@ -1049,7 +1054,8 @@ const App = () => {
         onSave={handleMeetingSave}
         projects={projectsData}
       />
-    </div>
+      </div>
+    </RoleProvider>
   );
 };
 

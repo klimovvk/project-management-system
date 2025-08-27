@@ -1,0 +1,47 @@
+{
+  "roles": [
+    {
+      "id": "meeting-admin",
+      "name": "Администратор совещания",
+      "description": "Тот кто создал совещание и имеет полные права на редактирования совещания, а так же несет полную ответственность за выполнение его цикла.",
+      "permissions": [
+        "meeting.create",
+        "meeting.edit",
+        "meeting.delete",
+        "meeting.view",
+        "task.create",
+        "task.edit",
+        "task.delete",
+        "task.view",
+        "project.create",
+        "project.edit",
+        "project.delete",
+        "project.view"
+      ]
+    },
+    {
+      "id": "meeting-participant",
+      "name": "Участник совещания",
+      "description": "Добавленный администратором совещания пользователь системы. Имеет ограниченные права.",
+      "permissions": [
+        "meeting.view",
+        "task.view",
+        "task.create",
+        "task.edit",
+        "project.view"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "user-1",
+      "name": "Кирилл Огородов",
+      "roleId": "meeting-admin"
+    },
+    {
+      "id": "user-2",
+      "name": "Алексей Широков",
+      "roleId": "meeting-participant"
+    }
+  ]
+}
