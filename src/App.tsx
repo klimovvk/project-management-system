@@ -7,6 +7,8 @@ import WeekView from './components/WeekView';
 import MonthView from './components/MonthView';
 import { RoleProvider } from './contexts/RoleContext';
 import { RoleToggle } from './components/RoleToggle';
+import { StatusIndicator } from './components/meeting/StatusIndicator';
+import { demoMeetings } from './data/demo-meetings';
 
 const App = () => {
   const [currentPage, setCurrentPage] = useState('my-work');
@@ -21,6 +23,7 @@ const App = () => {
   const [selectedParent, setSelectedParent] = useState('');
   const [selectedTask, setSelectedTask] = useState<TaskData | null>(null);
   const [showTaskCard, setShowTaskCard] = useState(false);
+  const [isEditingTask, setIsEditingTask] = useState(false);
   const [tasksData, setTasksData] = useState<Record<string, TaskData>>({});
   const [selectedMeeting, setSelectedMeeting] = useState<MeetingData | null>(null);
   const [showMeetingCard, setShowMeetingCard] = useState(false);
@@ -46,6 +49,7 @@ const App = () => {
     { id: '1', name: 'Совещание 1', projectId: 'project-1', subprojectId: null },
     { id: '2', name: 'Совещание 2', projectId: null, subprojectId: null }
   ]);
+
 
   const projects = projectsData;
   const meetings = meetingsData.map(m => m.name);
@@ -557,7 +561,7 @@ const App = () => {
     };
 
     const getAllMeetings = (): MeetingData[] => {
-      return Object.values(meetingsDetailedData);
+      return [...Object.values(meetingsDetailedData), ...demoMeetings];
     };
 
     const renderCalendarView = () => {
@@ -640,6 +644,36 @@ const App = () => {
         <TabBar tabs={tabs} currentTab={currentTab} onTabChange={setCurrentTab} />
         
         <div className="bg-white rounded-lg shadow border">
+          {/* Demo meetings with status indicators */}
+          {demoMeetings.map((meeting) => (
+            <div 
+              key={meeting.id} 
+              className="p-4 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 cursor-pointer transition-colors"
+              onClick={() => {
+                setSelectedMeeting(meeting);
+                setShowMeetingCard(true);
+              }}
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="font-medium text-gray-800">{meeting.name}</h3>
+                <StatusIndicator status={meeting.status} />
+              </div>
+              <p className="text-sm text-gray-500 mt-1">Администратор: {meeting.administrator}</p>
+              <p className="text-sm text-gray-500">
+                {meeting.startDate} {meeting.startTime} - {meeting.endTime} ({meeting.duration})
+              </p>
+              {meeting.projectName && (
+                <p className="text-sm text-blue-600 mt-1">
+                  Связано с: {meeting.projectName}
+                </p>
+              )}
+              <p className="text-xs text-gray-400 mt-2">
+                Роль: {meeting.role === 'administrator' ? 'Администратор' : 'Участник'} | Пользователь: {meeting.currentUser}
+              </p>
+            </div>
+          ))}
+          
+          {/* Original meetings */}
           {meetingsData.map((meeting, index) => (
             <div 
               key={index} 
